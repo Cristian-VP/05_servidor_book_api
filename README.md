@@ -1,8 +1,12 @@
+# Booker API - Sistema de Gestión de Reservas
+
+## Descripción del Proyecto
+
 Booker API es una API RESTful educativa construida con CodeIgniter 4 para gestionar reservas de un restaurante ficticio. El objetivo de este proyecto es enseñar, paso a paso, cómo levantar una API sin frontend, modelar una base de datos en SQLite, exponer endpoints CRUD y validarlos con Postman dentro de un entorno GitHub Codespaces.
 
-La historia comienza en un Codespace con PHP 8.3 y Composer 2.8. Primero se creó el esqueleto con CodeIgniter 4 (v4.6.3) y, como suele ocurrir en entornos remotos, apareció un problema clásico: la extensión intl no estaba habilitada en la instalación de PHP que usa Composer dentro del contenedor. La solución fue enlazar el módulo adecuado y activar la extensión en el directorio de extensiones de la instalación activa de PHP. Tras habilitar intl y ejecutar Composer, el framework quedó completamente instalado y listo para el desarrollo.
+## Instalación y Configuración Inicial
 
-Para la base de datos se eligió SQLite por su sencillez y porque guarda todo en un único archivo. Se configuró el entorno de CodeIgniter mediante el archivo .env en modo development y se apuntó la conexión a un archivo writable/database/booker.db. La configuración se validó con el servidor de desarrollo y con las migraciones, que se recrearon cuando fue necesario hasta lograr que la tabla de reservas apareciera correctamente en el esquema. Esta decisión favorece la reproducibilidad en cursos y tutoriales, elimina la necesidad de administrar un servidor de base de datos y permite versionar las migraciones como contrato de la estructura de datos.
+La historia comienza en un Codespace con PHP 8.3 y Composer 2.8. Primero se creó el esqueleto con CodeIgniter 4 (v4.6.3) y, como suele ocurrir en entornos remotos, apareció un problema clásico: la extensión intl no estaba habilitada en la instalación de PHP que usa Composer dentro del contenedor. La solución fue enlazar el módulo adecuado y activar la extensión en el directorio de extensiones de la instalación activa de PHP. Tras habilitar intl y ejecutar Composer, el framework quedó completamente instalado y listo para el desarrollo.
 
 El arranque del servidor de desarrollo se hizo con spark serve en el puerto 8080 y, desde la vista de puertos de Codespaces, se obtuvo la dirección pública para probar desde el navegador y desde Postman. La primera verificación fue una petición GET a /reservations que devolvió una lista vacía, confirmando que el enrutado y el controlador estaban activos. En el camino apareció un 404 buscando un controlador llamado Reservations; esto ocurrió porque al definir un recurso REST con el helper de rutas, CodeIgniter intenta inferir el controlador. La solución consistió en declarar explícitamente el controlador correcto en la definición del recurso para que las rutas apunten a App\Controllers\ReservationController.
 
@@ -65,19 +69,3 @@ Igualmente se verificó el 404 al consultar un identificador inexistente, lo que
 En un último experimento se forzó un error de servidor al enviar un estado vacío, registrado como referencia en el ciclo de pruebas para discutir cómo mejorar los mensajes y reforzar las reglas de validación en el modelo y, si hiciera falta, con validadores personalizados.
 
 ![Error 500 forzado para estudiar el manejo de errores](screenshots/postman_post_error_500_force_error_empty-state-value.png)
-
-Quien desee replicar el proyecto en otro Codespace puede seguir la misma secuencia: crear el esqueleto con Composer, habilitar la extensión intl si fuera necesario en la instalación activa de PHP del contenedor, instalar dependencias, configurar .env con la ruta del archivo SQLite, ejecutar migraciones y lanzar el servidor de desarrollo. Para acceder desde el navegador o desde Postman, es suficiente con abrir el puerto 8080 del Codespace y copiar la dirección pública que ofrece la pestaña de puertos. La colección de Postman recomienda usar una variable base_url para no hardcodear rutas.
-
-Si se quiere revisar el código, los puntos de entrada más relevantes están en app/Controllers/ReservationController.php para el controlador REST, en app/Models/ReservationModel.php para el modelo y validaciones, en app/Database/Migrations para la definición de la tabla y en app/Config/Routes.php para el mapeo del recurso. La base de datos se encuentra en writable/database/booker.db y se crea automáticamente con las migraciones. Los endpoints expuestos responden a GET, GET por identificador, POST, PUT y DELETE sobre /reservations, devolviendo JSON con códigos de estado acordes a la operación solicitada.
-
-A lo largo del desarrollo se consultó únicamente la documentación oficial: el manual de CodeIgniter 4 para instalación, rutas RESTful, modelos y migraciones; la documentación de Composer para la gestión de dependencias; y la referencia de SQLite para tipos y peculiaridades del motor. Esta política evita reproducir fragmentos desactualizados y garantiza que cada paso sea conforme a las guías de los proyectos mantenidos por sus desarrolladores.
-
-Para ejecutar localmente dentro de Codespaces se utiliza el servidor embebido de CodeIgniter. El siguiente comando arranca la aplicación y expone el puerto 8080, que Codespaces publica como una dirección accesible desde el navegador y desde Postman.
-
-```bash
-php spark serve --port 8080
-```
-
-Si la aplicación no arranca por falta de la extensión intl en el contenedor, se soluciona habilitando el módulo en la instalación activa de PHP y repitiendo la instalación de dependencias. Si la migración no crea la tabla, se revisa la configuración del .env, se asegura el uso de una ruta absoluta al archivo SQLite cuando se ejecuta desde CLI y se vuelve a aplicar la migración hasta que el esquema aparezca en el archivo booker.db.
-
-El resultado final es una API RESTful clara y autocontenida, lista para ser extendida con autenticación, paginación, filtros por fecha y mesa, y pruebas automatizadas. Lo fundamental queda recogido en este documento y en las capturas que ilustran la evolución real del proyecto para facilitar su aprendizaje y su posterior adaptación.
